@@ -48,7 +48,7 @@ jobs:
             echo "::error::===== $f : CAUSED BY ====="
             grep -n -A12 "Caused by" "$f" | head -50 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
             echo "::error::===== $f : ERROR LINES ====="
-            grep -nE "^\S*error:|^> |Could not|FAILURE:|A problem occurred" "$f" | head -40 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+            grep -nE "error:|warning:.*error|Could not|FAILURE:|A problem occurred|symbol|location" "$f" | head -60 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
           done
 
       - name: List outputs
