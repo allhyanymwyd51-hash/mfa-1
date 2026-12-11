@@ -1,6 +1,7 @@
 package com.moai.app;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -329,6 +330,7 @@ public class Brain {
 
     public JSONObject toJson() {
         JSONObject o = new JSONObject();
+        try {
         o.put("model", MODEL_NAME);
         o.put("version", MODEL_VERSION);
         o.put("order", ORDER);
@@ -374,6 +376,9 @@ public class Brain {
         o.put("starters", st);
 
         o.put("facts", new JSONArray(facts));
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
         return o;
     }
 
