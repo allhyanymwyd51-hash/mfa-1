@@ -41,10 +41,15 @@ jobs:
       - name: Surface errors
         if: always()
         run: |
-          echo "::error::===== DEBUG LOG TAIL ====="
-          tail -n 60 build-debug.log 2>/dev/null | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
-          echo "::error::===== RELEASE LOG TAIL ====="
-          tail -n 60 build-release.log 2>/dev/null | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+          for f in build-debug.log build-release.log; do
+            [ -f "$f" ] || continue
+            echo "::error::===== $f : FAILURE BLOCK ====="
+            grep -n -A45 "What went wrong" "$f" | head -70 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+            echo "::error::===== $f : CAUSED BY ====="
+            grep -n -A12 "Caused by" "$f" | head -50 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+            echo "::error::===== $f : ERROR LINES ====="
+            grep -nE "^\S*error:|^> |Could not|FAILURE:|A problem occurred" "$f" | head -40 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+          done
 
       - name: List outputs
         if: always()
