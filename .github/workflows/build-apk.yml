@@ -38,6 +38,16 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build-release.log
 
+      - name: Show compile errors
+        if: always()
+        run: |
+          for f in build-debug.log build-release.log; do
+            [ -f "$f" ] || continue
+            awk '/compileDebugJavaWithJavac|compileReleaseJavaWithJavac/{flag=1} flag{print} /What went wrong/{flag=0}' "$f" \
+              | grep -E "error:|\.java:[0-9]+|FAILED|What went wrong|Execution failed|Caused by|Could not" \
+              | head -40 | while IFS= read -r l; do printf '::error::%s\n' "$l"; done
+          done
+
       - name: List outputs
         if: always()
         run: find . -name "*.apk" -not -path "./.git/*"
