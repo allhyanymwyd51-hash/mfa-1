@@ -30,7 +30,15 @@ jobs:
         run: gradle wrapper --gradle-version 8.7 --no-daemon
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build-debug.log
+
+      - name: Surface errors
+        if: failure()
+        run: |
+          echo "::error::gradle build failed - key lines below"
+          grep -nE "error:|What went wrong|Caused by|FAILURE:|> Task .* FAILED|\.java:[0-9]+" build-debug.log | head -50 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
 
       - name: Build release APK
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
