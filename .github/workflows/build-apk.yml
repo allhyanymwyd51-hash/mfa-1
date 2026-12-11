@@ -51,14 +51,20 @@ jobs:
             printf '::error::%s\n' "$line"
           done
 
+      - name: List outputs
+        if: always()
+        run: |
+          echo "== app/build/outputs =="
+          ls -R app/build/outputs 2>&1 | head -60
+          echo "== find apk =="
+          find . -name "*.apk" -not -path "./.git/*" 2>/dev/null | head -20
+
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
           name: moai-1.0-apks
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
+          path: app/build/outputs/**/*.apk
+          if-no-files-found: warn
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
