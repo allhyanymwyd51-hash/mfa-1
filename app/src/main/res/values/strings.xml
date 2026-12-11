@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">moai</string>
+    <string name="model_name">moai 1.0</string>
+    <string name="tagline">نموذج ذكاء اصطناعي محلي — يعمل على جهازك</string>
+
+    <string name="welcome_title">مرحباً بك في moai</string>
+    <string name="welcome_sub">قبل أن نبدأ، عرّفني بنفسك لأتذكرك دائماً</string>
+    <string name="hint_name">ما اسمك؟</string>
+    <string name="hint_age">كم عمرك؟</string>
+    <string name="start">ابدأ المحادثة</string>
+
+    <string name="chat_hint">اكتب رسالة لـ moai…</string>
+    <string name="send">إرسال</string>
+    <string name="mic">ميكروفون</string>
+    <string name="settings">الإعدادات</string>
+
+    <string name="typing">moai يفكر…</string>
+    <string name="you">أنت</string>
+    <string name="moai">moai</string>
+
+    <string name="menu_settings">الإعدادات</string>
+
+    <string name="set_title">إعدادات moai 1.0</string>
+    <string name="set_temp">temperature — العشوائية والإبداع</string>
+    <string name="set_topp">top_p — تنوع الكلمات المرشحة</string>
+    <string name="set_max">max_tokens — أقصى طول للجواب</string>
+    <string name="set_sys">system prompt — شخصية النموذج</string>
+    <string name="set_voice">الرد الصوتي</string>
+    <string name="set_effects">المؤثرات البصرية</string>
+    <string name="set_save">حفظ</string>
+    <string name="set_saved">تم حفظ الإعدادات</string>
+
+    <string name="perm_mic">للتدريب بالصوت نحتاج إذن الميكروفون</string>
+</resources>

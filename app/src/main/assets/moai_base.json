@@ -1,0 +1,18 @@
+{
+  "model": "moai",
+  "version": "1.0",
+  "order": 3,
+  "name": "",
+  "age": "",
+  "temperature": 0.8,
+  "top_p": 0.9,
+  "max_tokens": 60,
+  "system_prompt": "انت moai 1.0، مساعد شخصي فضولي وودود يتعلم من صاحبه.",
+  "voice_on": true,
+  "effects_on": true,
+  "qa": [],
+  "keywords": {},
+  "ngrams": {},
+  "starters": {},
+  "facts": []
+}
