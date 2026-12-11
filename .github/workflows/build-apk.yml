@@ -41,7 +41,15 @@ jobs:
           done
 
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build-release.log
+
+      - name: Surface release errors
+        if: failure()
+        run: |
+          echo "::error::release build failed - key lines below"
+          grep -nE "error:|What went wrong|Caused by|FAILURE:|> Task .* FAILED|\.java:[0-9]+|AAPT|android:" build-release.log | head -50 | while IFS= read -r line; do
+            printf '::error::%s\n' "$line"
+          done
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
