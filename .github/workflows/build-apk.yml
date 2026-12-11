@@ -19,7 +19,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
@@ -30,40 +29,39 @@ jobs:
         run: gradle wrapper --gradle-version 8.7 --no-daemon
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build-debug.log
-
-      - name: Surface errors
-        if: failure()
         run: |
-          echo "::error::gradle build failed - key lines below"
-          grep -nE "error:|What went wrong|Caused by|FAILURE:|> Task .* FAILED|\.java:[0-9]+" build-debug.log | head -50 | while IFS= read -r line; do
-            printf '::error::%s\n' "$line"
-          done
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build-debug.log
 
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build-release.log
-
-      - name: Surface release errors
-        if: failure()
         run: |
-          echo "::error::release build failed - key lines below"
-          grep -nE "error:|What went wrong|Caused by|FAILURE:|> Task .* FAILED|\.java:[0-9]+|AAPT|android:" build-release.log | head -50 | while IFS= read -r line; do
-            printf '::error::%s\n' "$line"
-          done
+          set -o pipefail
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build-release.log
+
+      - name: Surface errors
+        if: always()
+        run: |
+          echo "::error::===== DEBUG LOG TAIL ====="
+          tail -n 60 build-debug.log 2>/dev/null | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+          echo "::error::===== RELEASE LOG TAIL ====="
+          tail -n 60 build-release.log 2>/dev/null | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
 
       - name: List outputs
         if: always()
         run: |
-          echo "== app/build/outputs =="
+          echo "== outputs =="
           ls -R app/build/outputs 2>&1 | head -60
-          echo "== find apk =="
+          echo "== apk files =="
           find . -name "*.apk" -not -path "./.git/*" 2>/dev/null | head -20
 
       - name: Upload APKs
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: moai-1.0-apks
-          path: app/build/outputs/**/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
 
       - name: Create GitHub Release
