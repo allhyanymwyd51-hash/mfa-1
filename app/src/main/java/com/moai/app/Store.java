@@ -43,7 +43,11 @@ public class Store {
             }
         }
         if (b == null) {
-            b = Brain.fromJson(readAsset("moai_base.json"));
+            try {
+                b = Brain.fromJson(new JSONObject(readAsset("moai_base.json")));
+            } catch (Exception e) {
+                b = new Brain();
+            }
         }
         b.name = prefs().getString(KEY_NAME, "");
         b.age = prefs().getString(KEY_AGE, "");

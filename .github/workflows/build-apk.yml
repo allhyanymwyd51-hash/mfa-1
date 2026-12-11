@@ -38,22 +38,9 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee build-release.log
 
-      - name: Surface errors
-        if: always()
-        run: |
-          for f in build-debug.log build-release.log; do
-            [ -f "$f" ] || continue
-            echo "::error::===== $f : COMPILE REGION ====="
-            awk '/compileDebugJavaWithJavac|compileReleaseJavaWithJavac/{flag=1} flag{print} /What went wrong/{flag=0}' "$f" | head -150 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
-          done
-
       - name: List outputs
         if: always()
-        run: |
-          echo "== outputs =="
-          ls -R app/build/outputs 2>&1 | head -60
-          echo "== apk files =="
-          find . -name "*.apk" -not -path "./.git/*" 2>/dev/null | head -20
+        run: find . -name "*.apk" -not -path "./.git/*"
 
       - name: Upload APKs
         if: success()
